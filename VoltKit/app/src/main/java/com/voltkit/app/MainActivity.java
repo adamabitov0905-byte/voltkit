@@ -11,10 +11,15 @@ import android.widget.TextView;
 
 import java.util.List;
 
+import rikka.shizuku.Shizuku;
+
 public class MainActivity extends BaseActivity {
+
+    private static final int SHIZUKU_REQUEST_CODE = 4201;
 
     private TextView statusText;
     private View statusDot;
+    private Shizuku.OnRequestPermissionResultListener shizukuListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,6 +28,25 @@ public class MainActivity extends BaseActivity {
         maybeAutoApply();
         RemoteServer.start(this);
         Terms.showIfNeeded(this);
+        shizukuListener = (requestCode, grantResult) -> refreshStatus();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        try {
+            Shizuku.addRequestPermissionResultListener(shizukuListener);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        try {
+            Shizuku.removeRequestPermissionResultListener(shizukuListener);
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
@@ -266,20 +290,49 @@ public class MainActivity extends BaseActivity {
     }
 
     private void refreshStatus() {
+        final android.content.Context ctx = getApplicationContext();
         new Thread(() -> {
-            boolean adb = Shell.isLocalAdbOpen();
-            boolean shizuku = Shell.isShizukuReady();
-            runOnUiThread(() -> renderStatus(adb, shizuku));
+            boolean adbOpen = Shell.isLocalAdbOpen();
+            boolean adbAuthorized = adbOpen && Shell.isLocalAdbAuthorized(ctx);
+            boolean shizukuReady = Shell.isShizukuReady();
+            boolean shizukuRunning = Shell.isShizukuRunning();
+            boolean shizukuInstalled = Shell.isShizukuInstalled(ctx);
+            boolean requested = false;
+            if (!shizukuReady && shizukuRunning) {
+                requested = Shell.requestShizukuPermission(SHIZUKU_REQUEST_CODE);
+            }
+            final boolean fRequested = requested;
+            final boolean fAdbOpen = adbOpen;
+            final boolean fAdbAuthorized = adbAuthorized;
+            final boolean fShizukuReady = shizukuReady;
+            final boolean fShizukuRunning = shizukuRunning;
+            final boolean fShizukuInstalled = shizukuInstalled;
+            runOnUiThread(() -> renderStatus(fAdbOpen, fAdbAuthorized, fShizukuReady,
+                    fShizukuRunning, fShizukuInstalled, fRequested));
         }).start();
     }
 
-    private void renderStatus(boolean adb, boolean shizuku) {
+    private void renderStatus(boolean adbOpen, boolean adbAuthorized, boolean shizukuReady,
+                              boolean shizukuRunning, boolean shizukuInstalled,
+                              boolean shizukuRequested) {
         Palette p = palette();
-        if (adb || shizuku) {
+        if (adbAuthorized) {
             statusDot.setBackground(Ui.circle(this, p.green));
-            statusText.setText(adb
-                    ? R.string.status_connected_adb
-                    : R.string.status_connected_shizuku);
+            statusText.setText(R.string.status_connected_adb);
+        } else if (shizukuReady) {
+            statusDot.setBackground(Ui.circle(this, p.green));
+            statusText.setText(R.string.status_connected_shizuku);
+        } else if (adbOpen) {
+            statusDot.setBackground(Ui.circle(this, p.amber));
+            statusText.setText(R.string.status_adb_unauthorized);
+        } else if (shizukuRunning) {
+            statusDot.setBackground(Ui.circle(this, p.amber));
+            statusText.setText(shizukuRequested
+                    ? R.string.status_shizuku_no_permission_dialog
+                    : R.string.status_shizuku_no_permission);
+        } else if (shizukuInstalled) {
+            statusDot.setBackground(Ui.circle(this, p.amber));
+            statusText.setText(R.string.status_shizuku_stopped);
         } else {
             statusDot.setBackground(Ui.circle(this, p.amber));
             statusText.setText(R.string.status_disconnected);

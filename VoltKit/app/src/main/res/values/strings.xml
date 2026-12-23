@@ -10,6 +10,10 @@
     <string name="status_checking">Checking connection…</string>
     <string name="status_connected_adb">Local ADB connected — 127.0.0.1:5555</string>
     <string name="status_connected_shizuku">Shizuku connected</string>
+    <string name="status_adb_unauthorized">ADB found but not authorized — tap a feature and confirm the USB debugging prompt on the phone</string>
+    <string name="status_shizuku_no_permission">Shizuku is running — waiting for permission</string>
+    <string name="status_shizuku_no_permission_dialog">Shizuku is running — confirm the permission request</string>
+    <string name="status_shizuku_stopped">Shizuku is installed but not running — start its service</string>
     <string name="status_disconnected">Not connected — open the guide</string>
 
     <string name="action_guide">Guide</string>
@@ -81,6 +85,8 @@
 
     <string name="toast_done">Done</string>
     <string name="toast_failed">Failed: %1$s</string>
+    <string name="toast_adb_unauthorized">ADB is not authorized. Confirm the "Allow USB debugging?" prompt on the phone. If it does not appear, reboot the phone or toggle USB debugging off and on.</string>
+    <string name="toast_shizuku_no_permission">Shizuku is running but VoltKit has no permission — open Shizuku and grant access</string>
     <string name="toast_no_connection">Not connected — open the guide</string>
     <string name="toast_loading">Loading…</string>
     <string name="toast_need_pkg">Enter a valid package name</string>
@@ -107,7 +113,7 @@
     <string name="guide_intro_title">How VoltKit works</string>
     <string name="guide_intro_text">VoltKit turns each feature into a shell command executed on your own device. It connects to the ADB daemon on 127.0.0.1:5555 and automatically falls back to Shizuku if local ADB is unavailable.</string>
     <string name="guide_setup_title">One-time ADB setup</string>
-    <string name="guide_setup_text">1. Enable USB debugging in Developer options.\n2. Connect the phone to a computer with a USB cable.\n3. Run on the computer: adb tcpip 5555\n4. Unplug the cable. ADB keeps working over Wi-Fi and localhost until the phone restarts.\n5. Open VoltKit and pick a feature. If the system asks to allow USB debugging, confirm it.</string>
+    <string name="guide_setup_text">1. Enable USB debugging in Developer options.\n2. Connect the phone to a computer with a USB cable.\n3. Run on the computer: adb tcpip 5555\n4. Unplug the cable. ADB keeps working over Wi-Fi and localhost until the phone restarts.\n5. Open VoltKit and pick a feature. The first command triggers the system prompt "Allow USB debugging?" — tap Allow and tick "Always allow from this computer". Otherwise every command waits 30 seconds and fails.</string>
     <string name="guide_shizuku_title">Shizuku alternative</string>
     <string name="guide_shizuku_text">Install Shizuku, start its service and grant access to VoltKit. When local ADB is not available, the app uses Shizuku automatically.</string>
     <string name="guide_levels_title">Safety levels</string>

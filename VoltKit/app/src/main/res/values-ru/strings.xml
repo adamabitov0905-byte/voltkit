@@ -10,6 +10,10 @@
     <string name="status_checking">Проверяю подключение…</string>
     <string name="status_connected_adb">Локальный ADB подключён — 127.0.0.1:5555</string>
     <string name="status_connected_shizuku">Shizuku подключён</string>
+    <string name="status_adb_unauthorized">ADB не авторизован — нажмите функцию и подтвердите запрос на телефоне</string>
+    <string name="status_shizuku_no_permission">Shizuku запущен — ждём разрешение</string>
+    <string name="status_shizuku_no_permission_dialog">Shizuku запущен — подтвердите запрос разрешения</string>
+    <string name="status_shizuku_stopped">Shizuku установлен, но не запущен — запустите его службу</string>
     <string name="status_disconnected">Нет подключения — откройте инструкцию</string>
 
     <string name="action_guide">Инструкция</string>
@@ -81,6 +85,8 @@
 
     <string name="toast_done">Готово</string>
     <string name="toast_failed">Ошибка: %1$s</string>
+    <string name="toast_adb_unauthorized">ADB не авторизован. Подтвердите запрос «Разрешить отладку по USB?» на экране телефона. Если запрос не появляется — перезагрузите телефон или выключите и включите «Отладку по USB».</string>
+    <string name="toast_shizuku_no_permission">Shizuku запущен, но у VoltKit нет разрешения — откройте Shizuku и разрешите доступ</string>
     <string name="toast_no_connection">Нет подключения — откройте инструкцию</string>
     <string name="toast_loading">Загрузка…</string>
     <string name="toast_need_pkg">Введите корректное имя пакета</string>
@@ -107,7 +113,7 @@
     <string name="guide_intro_title">Как работает VoltKit</string>
     <string name="guide_intro_text">VoltKit выполняет каждую функцию как shell-команду на вашем устройстве. Приложение подключается к демону ADB по адресу 127.0.0.1:5555 и автоматически переключается на Shizuku, если локальный ADB недоступен.</string>
     <string name="guide_setup_title">Разовая настройка ADB</string>
-    <string name="guide_setup_text">1. Включите «Отладку по USB» в «Для разработчиков».\n2. Подключите телефон к компьютеру кабелем USB.\n3. Выполните на компьютере: adb tcpip 5555\n4. Отключите кабель. ADB продолжит работать по Wi-Fi и localhost до перезагрузки телефона.\n5. Откройте VoltKit и выберите функцию. Если система спросит про отладку по USB — подтвердите.</string>
+    <string name="guide_setup_text">1. Включите «Отладку по USB» в «Для разработчиков».\n2. Подключите телефон к компьютеру кабелем USB.\n3. Выполните на компьютере: adb tcpip 5555\n4. Отключите кабель. ADB продолжит работать по Wi-Fi и localhost до перезагрузки телефона.\n5. Откройте VoltKit и выберите функцию. При первой команде появится системный запрос «Разрешить отладку по USB?» — нажмите «Разрешить» и поставьте галочку «Всегда разрешать с этого компьютера». Без этого каждая команда ждёт 30 секунд и завершается ошибкой.</string>
     <string name="guide_shizuku_title">Альтернатива — Shizuku</string>
     <string name="guide_shizuku_text">Установите Shizuku, запустите его службу и разрешите доступ для VoltKit. Если локальный ADB недоступен, приложение автоматически использует Shizuku.</string>
     <string name="guide_levels_title">Уровни безопасности</string>

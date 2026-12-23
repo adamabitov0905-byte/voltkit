@@ -302,8 +302,7 @@ public final class FeatureActions {
             activity.runOnUiThread(() -> {
                 Palette palette = ((BaseActivity) activity).palette();
                 TextView view = new TextView(activity);
-                view.setText(result.ok ? result.output
-                        : activity.getString(R.string.toast_failed, result.output));
+                view.setText(result.ok ? result.output : failureText(activity, result));
                 view.setTextColor(palette.text);
                 view.setTextSize(14);
                 view.setTextIsSelectable(true);
@@ -327,13 +326,23 @@ public final class FeatureActions {
                 if (result.ok) {
                     Toast.makeText(activity, R.string.toast_done, Toast.LENGTH_SHORT).show();
                 } else {
-                    String message = result.output == null || result.output.isEmpty()
-                            ? activity.getString(R.string.toast_no_connection)
-                            : activity.getString(R.string.toast_failed, shorten(result.output));
-                    Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, failureText(activity, result), Toast.LENGTH_LONG).show();
                 }
             });
         }).start();
+    }
+
+    private static String failureText(Activity activity, Shell.Result result) {
+        if (Shell.TRANSPORT_ADB_UNAUTHORIZED.equals(result.transport)) {
+            return activity.getString(R.string.toast_adb_unauthorized);
+        }
+        if (Shell.TRANSPORT_SHIZUKU_NO_PERMISSION.equals(result.transport)) {
+            return activity.getString(R.string.toast_shizuku_no_permission);
+        }
+        if (result.output != null && !result.output.isEmpty()) {
+            return activity.getString(R.string.toast_failed, shorten(result.output));
+        }
+        return activity.getString(R.string.toast_no_connection);
     }
 
     private static String shorten(String value) {
