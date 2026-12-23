@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VoltKit</string>
+    <string name="app_tagline">Инструменты для батареи и системы</string>
+
+    <string name="cat_simple">Простые</string>
+    <string name="cat_medium">Средние</string>
+    <string name="cat_dangerous">Опасные</string>
+
+    <string name="status_checking">Проверяю подключение…</string>
+    <string name="status_connected_adb">Локальный ADB подключён — 127.0.0.1:5555</string>
+    <string name="status_connected_shizuku">Shizuku подключён</string>
+    <string name="status_disconnected">Нет подключения — откройте инструкцию</string>
+
+    <string name="action_guide">Инструкция</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_confirm">Подтвердить</string>
+    <string name="action_apply">Применить</string>
+    <string name="action_continue">Продолжить</string>
+    <string name="action_ok">ОК</string>
+    <string name="action_close">Закрыть</string>
+
+    <string name="f_battery_set_title">Установить уровень заряда</string>
+    <string name="f_battery_set_desc">Подменить процент заряда, который показывает система</string>
+    <string name="f_battery_reset_title">Вернуть реальный заряд</string>
+    <string name="f_battery_reset_desc">Вернуться к настоящему значению и выключить авторежим</string>
+    <string name="f_battery_auto_title">Автоприменение уровня</string>
+    <string name="f_battery_auto_desc">Применять сохранённый процент при открытии приложения</string>
+    <string name="f_battery_info_title">Информация о батарее</string>
+    <string name="f_battery_info_desc">Статус, уровень, температура и напряжение</string>
+    <string name="f_device_info_title">Информация об устройстве</string>
+    <string name="f_device_info_desc">Модель, версия Android и сборка</string>
+
+    <string name="f_screen_timeout_title">Таймаут экрана</string>
+    <string name="f_screen_timeout_desc">Через сколько гаснет экран</string>
+    <string name="f_animations_title">Скорость анимаций</string>
+    <string name="f_animations_desc">Масштаб анимаций: выкл, 0.5x или 1x</string>
+    <string name="f_show_touches_title">Показывать касания</string>
+    <string name="f_show_touches_desc">Метка в точке касания экрана</string>
+    <string name="f_stay_awake_title">Не гасить экран на зарядке</string>
+    <string name="f_stay_awake_desc">Держать экран включённым при подключении к питанию</string>
+    <string name="f_auto_rotate_title">Автоповорот</string>
+    <string name="f_auto_rotate_desc">Включить или выключить автоповорот экрана</string>
+    <string name="f_density_title">Плотность экрана</string>
+    <string name="f_density_desc">Изменить DPI или сбросить к значению по умолчанию</string>
+
+    <string name="f_reboot_title">Перезагрузка</string>
+    <string name="f_reboot_desc">Перезапустить устройство</string>
+    <string name="f_shutdown_title">Выключение</string>
+    <string name="f_shutdown_desc">Выключить устройство</string>
+    <string name="f_force_stop_title">Остановить приложение</string>
+    <string name="f_force_stop_desc">Принудительно остановить пакет по имени</string>
+    <string name="f_clear_data_title">Очистить данные приложения</string>
+    <string name="f_clear_data_desc">Стереть все данные пакета</string>
+    <string name="f_disable_pkg_title">Отключить пакет</string>
+    <string name="f_disable_pkg_desc">Отключить приложение для текущего пользователя</string>
+    <string name="f_enable_pkg_title">Включить пакет</string>
+    <string name="f_enable_pkg_desc">Включить ранее отключённое приложение</string>
+
+    <string name="opt_on">Вкл</string>
+    <string name="opt_off">Выкл</string>
+    <string name="opt_15s">15 секунд</string>
+    <string name="opt_30s">30 секунд</string>
+    <string name="opt_1m">1 минута</string>
+    <string name="opt_2m">2 минуты</string>
+    <string name="opt_5m">5 минут</string>
+    <string name="opt_10m">10 минут</string>
+    <string name="opt_anim_off">Выкл</string>
+    <string name="opt_anim_half">0.5x</string>
+    <string name="opt_anim_1x">1x</string>
+
+    <string name="dialog_auto_desc">Если включено, сохранённый процент применяется при каждом открытии приложения, когда доступен ADB.</string>
+    <string name="dialog_confirm_reboot">Перезагрузить устройство сейчас?</string>
+    <string name="dialog_confirm_shutdown">Выключить устройство сейчас?</string>
+    <string name="dialog_confirm_dangerous">Это действие потенциально опасно. Продолжить?</string>
+    <string name="dialog_density_title">Плотность экрана (dpi)</string>
+    <string name="dialog_density_hint">например, 420</string>
+    <string name="dialog_density_reset">Сбросить</string>
+    <string name="dialog_pkg_hint">Имя пакета, например com.example.app</string>
+
+    <string name="toast_done">Готово</string>
+    <string name="toast_failed">Ошибка: %1$s</string>
+    <string name="toast_no_connection">Нет подключения — откройте инструкцию</string>
+    <string name="toast_loading">Загрузка…</string>
+    <string name="toast_need_pkg">Введите корректное имя пакета</string>
+    <string name="toast_need_value">Введите значение</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_system">Системный</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ru">Русский</string>
+    <string name="settings_links">Ссылки</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_version">Версия %1$s</string>
+
+    <string name="link_github">Репозиторий на GitHub</string>
+    <string name="link_adb">Документация ADB</string>
+    <string name="link_shizuku">Shizuku</string>
+
+    <string name="guide_title">Инструкция</string>
+    <string name="guide_intro_title">Как работает VoltKit</string>
+    <string name="guide_intro_text">VoltKit выполняет каждую функцию как shell-команду на вашем устройстве. Приложение подключается к демону ADB по адресу 127.0.0.1:5555 и автоматически переключается на Shizuku, если локальный ADB недоступен.</string>
+    <string name="guide_setup_title">Разовая настройка ADB</string>
+    <string name="guide_setup_text">1. Включите «Отладку по USB» в «Для разработчиков».\n2. Подключите телефон к компьютеру кабелем USB.\n3. Выполните на компьютере: adb tcpip 5555\n4. Отключите кабель. ADB продолжит работать по Wi-Fi и localhost до перезагрузки телефона.\n5. Откройте VoltKit и выберите функцию. Если система спросит про отладку по USB — подтвердите.</string>
+    <string name="guide_shizuku_title">Альтернатива — Shizuku</string>
+    <string name="guide_shizuku_text">Установите Shizuku, запустите его службу и разрешите доступ для VoltKit. Если локальный ADB недоступен, приложение автоматически использует Shizuku.</string>
+    <string name="guide_levels_title">Уровни безопасности</string>
+    <string name="guide_levels_text">Простые — безопасные действия: чтение информации, смена отображаемого процента батареи.\nСредние — меняют системные настройки (таймаут экрана, анимации и т.п.); каждое действие требует подтверждения.\nОпасные — перезагрузка, остановка приложений, очистка данных и отключение пакетов; требуют дополнительного подтверждения.</string>
+    <string name="guide_after_reboot_title">После перезагрузки</string>
+    <string name="guide_after_reboot_text">ADB по Wi-Fi сбрасывается при перезагрузке телефона. Подключите USB один раз и снова выполните adb tcpip 5555, либо используйте Shizuku.</string>
+    <string name="guide_links_title">Ссылки</string>
+
+    <string name="terms_title">Пользовательское соглашение</string>
+    <string name="terms_text">Приложение VoltKit (APK) и программа для ПК (EXE) предоставляются как есть, без каких-либо гарантий. Автор не несёт ответственности за любые последствия, включая сбои и поломки устройства, потерю данных или иной ущерб, возникшие прямо или косвенно из-за использования этих программ. Все действия выполняются на вашем устройстве и на ваш собственный риск. Продолжая, вы принимаете эти условия.</string>
+    <string name="terms_accept">Принять</string>
+    <string name="terms_decline">Отклонить</string>
+    <string name="settings_legal">Правовое</string>
+    <string name="settings_terms">Пользовательское соглашение</string>
+
+    <string name="pc_remote_title">Удалённое управление с ПК</string>
+    <string name="pc_remote_code">Код доступа: %1$s</string>
+    <string name="pc_remote_addr">Адрес телефона: %1$s:%2$d</string>
+    <string name="pc_download">Скачать программу для ПК (EXE)</string>
+</resources>

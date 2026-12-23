@@ -1,0 +1,4 @@
+VoltKitPC.exe.WebView2/
+dist/
+*.exe
+*.dll

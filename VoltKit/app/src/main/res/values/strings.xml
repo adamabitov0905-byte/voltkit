@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VoltKit</string>
+    <string name="app_tagline">Battery and system toolkit for your device</string>
+
+    <string name="cat_simple">Simple</string>
+    <string name="cat_medium">Medium</string>
+    <string name="cat_dangerous">Dangerous</string>
+
+    <string name="status_checking">Checking connection…</string>
+    <string name="status_connected_adb">Local ADB connected — 127.0.0.1:5555</string>
+    <string name="status_connected_shizuku">Shizuku connected</string>
+    <string name="status_disconnected">Not connected — open the guide</string>
+
+    <string name="action_guide">Guide</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_ok">OK</string>
+    <string name="action_close">Close</string>
+
+    <string name="f_battery_set_title">Set battery level</string>
+    <string name="f_battery_set_desc">Spoof the charge percentage shown by the system</string>
+    <string name="f_battery_reset_title">Restore real charge</string>
+    <string name="f_battery_reset_desc">Return to the real battery value and stop auto-apply</string>
+    <string name="f_battery_auto_title">Auto-apply saved level</string>
+    <string name="f_battery_auto_desc">Apply the saved percentage when the app opens</string>
+    <string name="f_battery_info_title">Battery information</string>
+    <string name="f_battery_info_desc">Status, level, temperature and voltage</string>
+    <string name="f_device_info_title">Device information</string>
+    <string name="f_device_info_desc">Model, Android version and build details</string>
+
+    <string name="f_screen_timeout_title">Screen timeout</string>
+    <string name="f_screen_timeout_desc">Change how long the screen stays on</string>
+    <string name="f_animations_title">Animation speed</string>
+    <string name="f_animations_desc">System animation scale: off, 0.5x or 1x</string>
+    <string name="f_show_touches_title">Show touch points</string>
+    <string name="f_show_touches_desc">Draw a marker where the screen is touched</string>
+    <string name="f_stay_awake_title">Stay awake while charging</string>
+    <string name="f_stay_awake_desc">Keep the screen on while plugged in</string>
+    <string name="f_auto_rotate_title">Auto-rotate</string>
+    <string name="f_auto_rotate_desc">Toggle automatic screen rotation</string>
+    <string name="f_density_title">Display density</string>
+    <string name="f_density_desc">Change screen DPI or reset it to default</string>
+
+    <string name="f_reboot_title">Reboot</string>
+    <string name="f_reboot_desc">Restart the device</string>
+    <string name="f_shutdown_title">Power off</string>
+    <string name="f_shutdown_desc">Switch the device off</string>
+    <string name="f_force_stop_title">Force stop app</string>
+    <string name="f_force_stop_desc">Stop a package by its name</string>
+    <string name="f_clear_data_title">Clear app data</string>
+    <string name="f_clear_data_desc">Erase all data of a package</string>
+    <string name="f_disable_pkg_title">Disable package</string>
+    <string name="f_disable_pkg_desc">Disable an app for the current user</string>
+    <string name="f_enable_pkg_title">Enable package</string>
+    <string name="f_enable_pkg_desc">Re-enable a previously disabled app</string>
+
+    <string name="opt_on">On</string>
+    <string name="opt_off">Off</string>
+    <string name="opt_15s">15 seconds</string>
+    <string name="opt_30s">30 seconds</string>
+    <string name="opt_1m">1 minute</string>
+    <string name="opt_2m">2 minutes</string>
+    <string name="opt_5m">5 minutes</string>
+    <string name="opt_10m">10 minutes</string>
+    <string name="opt_anim_off">Off</string>
+    <string name="opt_anim_half">0.5x</string>
+    <string name="opt_anim_1x">1x</string>
+
+    <string name="dialog_auto_desc">When enabled, the saved percentage is applied every time the app opens while ADB is available.</string>
+    <string name="dialog_confirm_reboot">Reboot the device now?</string>
+    <string name="dialog_confirm_shutdown">Power the device off now?</string>
+    <string name="dialog_confirm_dangerous">This action is potentially dangerous. Continue?</string>
+    <string name="dialog_density_title">Display density (dpi)</string>
+    <string name="dialog_density_hint">e.g. 420</string>
+    <string name="dialog_density_reset">Reset</string>
+    <string name="dialog_pkg_hint">Package name, e.g. com.example.app</string>
+
+    <string name="toast_done">Done</string>
+    <string name="toast_failed">Failed: %1$s</string>
+    <string name="toast_no_connection">Not connected — open the guide</string>
+    <string name="toast_loading">Loading…</string>
+    <string name="toast_need_pkg">Enter a valid package name</string>
+    <string name="toast_need_value">Enter a value</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ru">Русский</string>
+    <string name="settings_links">Links</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <string name="link_github">GitHub repository</string>
+    <string name="link_adb">ADB documentation</string>
+    <string name="link_shizuku">Shizuku</string>
+
+    <string name="guide_title">Guide</string>
+    <string name="guide_intro_title">How VoltKit works</string>
+    <string name="guide_intro_text">VoltKit turns each feature into a shell command executed on your own device. It connects to the ADB daemon on 127.0.0.1:5555 and automatically falls back to Shizuku if local ADB is unavailable.</string>
+    <string name="guide_setup_title">One-time ADB setup</string>
+    <string name="guide_setup_text">1. Enable USB debugging in Developer options.\n2. Connect the phone to a computer with a USB cable.\n3. Run on the computer: adb tcpip 5555\n4. Unplug the cable. ADB keeps working over Wi-Fi and localhost until the phone restarts.\n5. Open VoltKit and pick a feature. If the system asks to allow USB debugging, confirm it.</string>
+    <string name="guide_shizuku_title">Shizuku alternative</string>
+    <string name="guide_shizuku_text">Install Shizuku, start its service and grant access to VoltKit. When local ADB is not available, the app uses Shizuku automatically.</string>
+    <string name="guide_levels_title">Safety levels</string>
+    <string name="guide_levels_text">Simple — safe actions: reading system information, changing the displayed battery level.\nMedium — changes system settings such as screen timeout or animations; every action asks for confirmation.\nDangerous — reboot, force-stop apps, clear data or disable packages; these require extra confirmation.</string>
+    <string name="guide_after_reboot_title">After a reboot</string>
+    <string name="guide_after_reboot_text">ADB over Wi-Fi resets when the phone restarts. Connect USB once and run adb tcpip 5555 again, or use Shizuku.</string>
+    <string name="guide_links_title">Links</string>
+
+    <string name="terms_title">User agreement</string>
+    <string name="terms_text">VoltKit (APK) and the companion PC program (EXE) are provided as is, without any warranty. The author is not responsible for any consequences, including device malfunction or damage, data loss or any other harm caused directly or indirectly by using these programs. Everything you do is at your own risk. By continuing you accept these terms.</string>
+    <string name="terms_accept">Accept</string>
+    <string name="terms_decline">Decline</string>
+    <string name="settings_legal">Legal</string>
+    <string name="settings_terms">User agreement</string>
+
+    <string name="pc_remote_title">PC remote control</string>
+    <string name="pc_remote_code">Access code: %1$s</string>
+    <string name="pc_remote_addr">Phone address: %1$s:%2$d</string>
+    <string name="pc_download">Download PC app (EXE)</string>
+</resources>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoltKit PC</title>
+<style>
+:root{
+  --bg:#0f1217;--surface:#181d25;--surface2:#232a35;--text:#f2f4f7;--text2:#b6bfcc;--muted:#7a8494;
+  --accent:#6c9bff;--accent2:#1d2a45;--onAccent:#0f1217;--green:#4cc38a;--amber:#f0b44c;--red:#f0736e;--border:#2a3341;
+}
+html[data-theme="light"]{
+  --bg:#f4f6fb;--surface:#ffffff;--surface2:#eef1f7;--text:#101828;--text2:#475467;--muted:#98a2b3;
+  --accent:#3b6fe0;--accent2:#e3ecfb;--onAccent:#ffffff;--green:#2e9e5b;--amber:#c77d09;--red:#d64545;--border:#e4e7ec;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:16px 22px 8px}
+.brand{font-size:22px;font-weight:700;letter-spacing:.2px}
+.brand span{color:var(--accent)}
+.spacer{flex:1}
+.status{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--border);font-size:13px;color:var(--text2)}
+.status .dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.status.on .dot{background:var(--green)}
+nav{display:flex;gap:6px;padding:6px 22px 12px;flex-wrap:wrap}
+nav button{border:0;background:transparent;color:var(--text2);padding:9px 16px;border-radius:14px;cursor:pointer;font-size:14px;font-weight:600}
+nav button.active{background:var(--accent2);color:var(--accent)}
+nav button:hover:not(.active){background:var(--surface)}
+main{flex:1;overflow:auto;padding:6px 22px 24px}
+.tab{display:none;max-width:900px;margin:0 auto}
+.tab.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 20px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 8px}
+h3{font-size:14px;margin:16px 0 8px;color:var(--text2)}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.grow{flex:1;min-width:180px}
+input,select{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:10px 12px;font-size:14px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--accent)}
+.btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.opt.on{background:var(--accent2);border-color:var(--accent);color:var(--accent)}
+.chip{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:16px;padding:8px 14px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip.danger{color:var(--red)}
+.term{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:12px;min-height:200px;max-height:320px;overflow:auto;white-space:pre-wrap;font:12.5px/1.5 Consolas,"Cascadia Mono",monospace;color:var(--text);margin:10px 0 0}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:var(--surface2)}
+.item .name{font-weight:600}
+.item .sub{font-size:12px;color:var(--muted)}
+.linkrow{text-align:left;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:14px;padding:12px 14px;font-size:14px;cursor:pointer}
+.linkrow:hover{border-color:var(--accent)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;z-index:10}
+.overlay.hidden{display:none}
+.modal{max-width:640px;width:100%}
+.scrolltext{max-height:300px;overflow:auto;color:var(--text2);white-space:pre-wrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 18px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">VoltKit <span>PC</span></div>
+  <div class="spacer"></div>
+  <div class="status" id="status"><span class="dot"></span><span id="statusText">Not connected</span></div>
+</header>
+<nav id="tabs">
+  <button data-tab="devices" class="active" data-i18n="tab_devices">Devices</button>
+  <button data-tab="terminal" data-i18n="tab_terminal">Terminal</button>
+  <button data-tab="adb" data-i18n="tab_adb">USB / ADB</button>
+  <button data-tab="settings" data-i18n="tab_settings">Settings</button>
+  <button data-tab="help" data-i18n="tab_help">Guide</button>
+</nav>
+<main>
+  <section class="tab active" id="tab-devices">
+    <div class="card">
+      <h2 data-i18n="devices_title">Phones on the local network</h2>
+      <p class="muted" data-i18n="devices_hint"></p>
+      <div class="row"><button class="btn primary" id="scanBtn" data-i18n="devices_scan">Scan network</button></div>
+      <div class="list" id="deviceList"></div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="devices_manual">Connect by address</h3>
+      <div class="row">
+        <input id="ip" class="grow" placeholder="192.168.0.98">
+        <input id="port" style="width:110px" value="47890">
+        <input id="token" style="width:150px" data-i18n-ph="devices_code_ph" placeholder="Access code">
+        <button class="btn primary" id="connectBtn" data-i18n="devices_connect">Connect</button>
+        <button class="btn" id="disconnectBtn" data-i18n="devices_disconnect">Disconnect</button>
+      </div>
+    </div>
+  </section>
+  <section class="tab" id="tab-terminal">
+    <div class="card">
+      <h2 data-i18n="terminal_title">Remote terminal</h2>
+      <div class="row">
+        <button class="chip" data-qa="battery" data-i18n="qa_battery">Battery info</button>
+        <button class="chip" data-qa="device" data-i18n="qa_device">Device info</button>
+        <button class="chip" data-qa="charge" data-i18n="qa_charge">Set charge 50%</button>
+        <button class="chip" data-qa="reset" data-i18n="qa_reset">Real charge</button>
+        <button class="chip danger" data-qa="reboot" data-i18n="qa_reboot">Reboot</button>
+      </div>
+      <pre class="term" id="termOut"></pre>
+      <div class="row">
+        <input id="termIn" class="grow" data-i18n-ph="terminal_placeholder" placeholder="dumpsys battery">
+        <button class="btn primary" id="termRun" data-i18n="terminal_run">Run</button>
+        <button class="btn" id="termClear" data-i18n="terminal_clear">Clear</button>
+      </div>
+    </div>
+  </section>
+  <section class="tab" id="tab-adb">
+    <div class="card">
+      <h2 data-i18n="adb_title">USB connection (ADB)</h2>
+      <p class="muted" data-i18n="adb_desc"></p>
+      <div class="row">
+        <button class="btn primary" id="adbDownloadBtn" data-i18n="adb_download">Download ADB (platform-tools)</button>
+        <button class="btn" id="adbRefreshBtn" data-i18n="adb_refresh">Refresh devices</button>
+      </div>
+      <p class="muted" id="adbStatus"></p>
+      <div class="row">
+        <select id="adbSerial"></select>
+        <button class="btn" id="adbTcpipBtn" data-i18n="adb_tcpip">Enable Wi-Fi ADB (tcpip 5555)</button>
+      </div>
+      <div class="row">
+        <input id="adbIn" class="grow" data-i18n-ph="adb_exec_placeholder" placeholder="cmd battery reset">
+        <button class="btn primary" id="adbRunBtn" data-i18n="terminal_run">Run</button>
+      </div>
+      <pre class="term" id="adbOut"></pre>
+    </div>
+  </section>
+  <section class="tab" id="tab-settings">
+    <div class="card">
+      <h2 data-i18n="settings_title">Settings</h2>
+      <h3 data-i18n="settings_theme">Theme</h3>
+      <div class="row" id="themeRow">
+        <button class="btn opt" data-theme="system" data-i18n="theme_system">System</button>
+        <button class="btn opt" data-theme="light" data-i18n="theme_light">Light</button>
+        <button class="btn opt" data-theme="dark" data-i18n="theme_dark">Dark</button>
+      </div>
+      <h3 data-i18n="settings_language">Language</h3>
+      <div class="row" id="langRow">
+        <button class="btn opt" data-lang="system" data-i18n="lang_system">System</button>
+        <button class="btn opt" data-lang="en" data-i18n="lang_en">English</button>
+        <button class="btn opt" data-lang="ru" data-i18n="lang_ru">Русский</button>
+      </div>
+      <h3 data-i18n="settings_links">Links</h3>
+      <div class="list">
+        <button class="linkrow" data-url="https://github.com/adamabitov0905-byte/voltkit" data-i18n="link_github">GitHub repository</button>
+        <button class="linkrow" data-url="https://developer.android.com/tools/adb" data-i18n="link_adb">ADB documentation</button>
+        <button class="linkrow" data-url="https://shizuku.rikka.app/" data-i18n="link_shizuku">Shizuku</button>
+      </div>
+      <h3 data-i18n="settings_legal">Legal</h3>
+      <div class="list">
+        <button class="linkrow" id="termsLink" data-i18n="settings_terms">User agreement</button>
+      </div>
+      <p class="muted" style="margin-top:14px" data-i18n="settings_about">VoltKit PC 1.0.0</p>
+    </div>
+  </section>
+  <section class="tab" id="tab-help">
+    <div class="card">
+      <h2 data-i18n="help_title">Guide</h2>
+      <h3 data-i18n="help_1_title">How it works</h3>
+      <p class="muted" data-i18n="help_1"></p>
+      <h3 data-i18n="help_2_title">Connecting</h3>
+      <p class="muted" data-i18n="help_2"></p>
+      <h3 data-i18n="help_3_title">USB / ADB</h3>
+      <p class="muted" data-i18n="help_3"></p>
+      <h3 data-i18n="help_4_title">Safety</h3>
+      <p class="muted" data-i18n="help_4"></p>
+    </div>
+  </section>
+</main>
+<div class="overlay hidden" id="termsOverlay">
+  <div class="card modal">
+    <h2 data-i18n="terms_title">User agreement</h2>
+    <p class="scrolltext" data-i18n="terms_text"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn" id="termsDecline" data-i18n="terms_decline">Decline</button>
+      <button class="btn primary" id="termsAccept" data-i18n="terms_accept">Accept</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+var I18N = {
+  en: {
+    tab_devices: "Devices", tab_terminal: "Terminal", tab_adb: "USB / ADB", tab_settings: "Settings", tab_help: "Guide",
+    status_connected: "Connected: {m}", status_disconnected: "Not connected",
+    devices_title: "Phones on the local network",
+    devices_hint: "Open VoltKit on the phone, keep the phone and the PC on the same Wi-Fi and press Scan. The access code is shown on the main screen of the phone app.",
+    devices_scan: "Scan network", devices_scanning: "Scanning…",
+    devices_empty: "No devices found",
+    devices_manual: "Connect by address",
+    devices_code_ph: "Access code",
+    devices_connect: "Connect", devices_disconnect: "Disconnect",
+    devices_need_data: "Enter the IP address and access code",
+    devices_failed: "Connection failed",
+    terminal_title: "Remote terminal",
+    terminal_placeholder: "Enter a shell command, e.g. dumpsys battery",
+    terminal_run: "Run", terminal_clear: "Clear",
+    terminal_not_connected: "Not connected — connect to a phone first",
+    qa_battery: "Battery info", qa_device: "Device info", qa_charge: "Set charge 50%", qa_reset: "Real charge", qa_reboot: "Reboot",
+    qa_charge_prompt: "Charge percent (0-100):",
+    confirm_reboot: "Reboot the device now?",
+    adb_title: "USB connection (ADB)",
+    adb_desc: "ADB (platform-tools) lets you install the APK over USB and switch ADB to Wi-Fi with one click.",
+    adb_download: "Download ADB (platform-tools)", adb_refresh: "Refresh devices",
+    adb_tcpip: "Enable Wi-Fi ADB (tcpip 5555)",
+    adb_exec_placeholder: "Command via adb shell, e.g. cmd battery reset",
+    adb_downloading: "Downloading platform-tools…", adb_extracting: "Extracting platform-tools…",
+    adb_installed: "ADB ready: {p}", adb_not_installed: "ADB is not downloaded yet",
+    adb_downloaded: "ADB downloaded: {p}", adb_download_failed: "Download failed",
+    settings_title: "Settings",
+    settings_theme: "Theme", theme_system: "System", theme_light: "Light", theme_dark: "Dark",
+    settings_language: "Language", lang_system: "System", lang_en: "English", lang_ru: "Русский",
+    settings_links: "Links", link_github: "GitHub repository", link_adb: "ADB documentation", link_shizuku: "Shizuku",
+    settings_legal: "Legal", settings_terms: "User agreement",
+    settings_about: "VoltKit PC 1.0.0 — remote control and ADB helper for the VoltKit Android app.",
+    terms_title: "User agreement",
+    terms_text: "VoltKit (APK) and the companion PC program (EXE) are provided as is, without any warranty. The author is not responsible for any consequences, including device malfunction or damage, data loss or any other harm caused directly or indirectly by using these programs. Everything you do is at your own risk. By continuing you accept these terms.",
+    terms_accept: "Accept", terms_decline: "Decline",
+    help_title: "Guide",
+    help_1_title: "How it works",
+    help_1: "The phone and the PC must be on the same Wi-Fi network. VoltKit on the phone accepts connections on TCP port 47890 and answers discovery requests on UDP port 47891. Open the Devices tab and press Scan network.",
+    help_2_title: "Connecting",
+    help_2: "Pick a discovered phone or type its IP, port and the access code from the phone app, then press Connect. After that use Terminal and Quick actions.",
+    help_3_title: "USB / ADB",
+    help_3: "With USB debugging enabled press Download ADB (platform-tools), plug the phone in, press Refresh devices and then Enable Wi-Fi ADB (tcpip 5555). After that unplug the cable.",
+    help_4_title: "Safety",
+    help_4: "Simple commands are safe. Reboot, clearing app data or disabling packages are dangerous — the app asks for confirmation first."
+  },
+  ru: {
+    tab_devices: "Устройства", tab_terminal: "Терминал", tab_adb: "USB / ADB", tab_settings: "Настройки", tab_help: "Инструкция",
+    status_connected: "Подключено: {m}", status_disconnected: "Нет подключения",
+    devices_title: "Телефоны в локальной сети",
+    devices_hint: "Откройте VoltKit на телефоне, подключите телефон и ПК к одной Wi-Fi сети и нажмите «Искать». Код доступа показан на главном экране приложения.",
+    devices_scan: "Искать в сети", devices_scanning: "Ищу…",
+    devices_empty: "Устройства не найдены",
+    devices_manual: "Подключиться по адресу",
+    devices_code_ph: "Код доступа",
+    devices_connect: "Подключиться", devices_disconnect: "Отключиться",
+    devices_need_data: "Введите IP-адрес и код доступа",
+    devices_failed: "Ошибка подключения",
+    terminal_title: "Удалённый терминал",
+    terminal_placeholder: "Введите shell-команду, например dumpsys battery",
+    terminal_run: "Выполнить", terminal_clear: "Очистить",
+    terminal_not_connected: "Нет подключения — сначала подключитесь к телефону",
+    qa_battery: "Батарея", qa_device: "Об устройстве", qa_charge: "Заряд 50%", qa_reset: "Реальный заряд", qa_reboot: "Перезагрузка",
+    qa_charge_prompt: "Процент заряда (0-100):",
+    confirm_reboot: "Перезагрузить устройство сейчас?",
+    adb_title: "Подключение по USB (ADB)",
+    adb_desc: "ADB (platform-tools) позволяет установить APK по USB и в один клик перевести отладку на Wi-Fi.",
+    adb_download: "Скачать ADB (platform-tools)", adb_refresh: "Обновить устройства",
+    adb_tcpip: "Включить ADB по Wi-Fi (tcpip 5555)",
+    adb_exec_placeholder: "Команда через adb shell, например cmd battery reset",
+    adb_downloading: "Скачиваю platform-tools…", adb_extracting: "Распаковываю platform-tools…",
+    adb_installed: "ADB готов: {p}", adb_not_installed: "ADB ещё не скачан",
+    adb_downloaded: "ADB скачан: {p}", adb_download_failed: "Не удалось скачать",
+    settings_title: "Настройки",
+    settings_theme: "Тема", theme_system: "Системная", theme_light: "Светлая", theme_dark: "Тёмная",
+    settings_language: "Язык", lang_system: "Системный", lang_en: "English", lang_ru: "Русский",
+    settings_links: "Ссылки", link_github: "Репозиторий на GitHub", link_adb: "Документация ADB", link_shizuku: "Shizuku",
+    settings_legal: "Правовое", settings_terms: "Пользовательское соглашение",
+    settings_about: "VoltKit PC 1.0.0 — удалённое управление и ADB-помощник для приложения VoltKit на Android.",
+    terms_title: "Пользовательское соглашение",
+    terms_text: "Приложение VoltKit (APK) и программа для ПК (EXE) предоставляются как есть, без каких-либо гарантий. Автор не несёт ответственности за любые последствия, включая сбои и поломки устройства, потерю данных или иной ущерб, возникшие прямо или косвенно из-за использования этих программ. Все действия выполняются на вашем устройстве и на ваш собственный риск. Продолжая, вы принимаете эти условия.",
+    terms_accept: "Принять", terms_decline: "Отклонить",
+    help_title: "Инструкция",
+    help_1_title: "Как это работает",
+    help_1: "Телефон и ПК должны быть в одной Wi-Fi сети. VoltKit на телефоне принимает подключения по TCP-порту 47890 и отвечает на запросы поиска по UDP-порту 47891. Откройте вкладку «Устройства» и нажмите «Искать в сети».",
+    help_2_title: "Подключение",
+    help_2: "Выберите найденный телефон или введите его IP, порт и код доступа из приложения на телефоне, затем нажмите «Подключиться». После этого доступны «Терминал» и «Быстрые действия».",
+    help_3_title: "USB / ADB",
+    help_3: "При включённой отладке по USB нажмите «Скачать ADB (platform-tools)», подключите телефон кабелем, нажмите «Обновить устройства», затем «Включить ADB по Wi-Fi (tcpip 5555)». После этого кабель можно отключить.",
+    help_4_title: "Безопасность",
+    help_4: "Простые команды безопасны. Перезагрузка, очистка данных приложений и отключение пакетов опасны — приложение сначала спрашивает подтверждение."
+  }
+};
+
+var S = { theme: 'system', language: 'en', terms: '0' };
+var connected = false;
+var connectedInfo = null;
+var pending = {};
+var seq = 1;
+var lastDevices = [];
+var adbInstalled = false;
+var adbPath = '';
+
+function send(action, data) {
+  return new Promise(function (resolve) {
+    var id = seq++;
+    pending[id] = resolve;
+    window.chrome.webview.postMessage(Object.assign({action: action, id: id}, data || {}));
+  });
+}
+
+window.chrome.webview.addEventListener('message', function (ev) {
+  var m = ev.data;
+  if (!m) return;
+  if (m.id && pending[m.id]) {
+    var r = pending[m.id];
+    delete pending[m.id];
+    r(m);
+    return;
+  }
+  if (m.action === 'adb_progress') {
+    document.getElementById('adbStatus').textContent = t(m.message === 'downloading' ? 'adb_downloading' : 'adb_extracting');
+  }
+});
+
+function curLang() {
+  if (S.language === 'system') {
+    return (navigator.language || 'en').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'en';
+  }
+  return S.language;
+}
+function t(key) {
+  var l = curLang();
+  return (I18N[l] && I18N[l][key]) || I18N.en[key] || key;
+}
+
+function applyLang() {
+  document.documentElement.lang = curLang();
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+    el.placeholder = t(el.getAttribute('data-i18n-ph'));
+  });
+  updateStatus();
+  updateSettingsButtons();
+  renderDevices(lastDevices);
+  updateAdbStatusText();
+}
+
+var mq = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  var dark = S.theme === 'dark' || (S.theme === 'system' && mq.matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+}
+mq.addEventListener('change', function () { if (S.theme === 'system') applyTheme(); });
+
+function updateStatus() {
+  var el = document.getElementById('status');
+  el.classList.toggle('on', connected);
+  document.getElementById('statusText').textContent = connected
+    ? t('status_connected').replace('{m}', connectedInfo ? connectedInfo.model : '')
+    : t('status_disconnected');
+}
+
+function toast(text) {
+  var el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+}
+
+document.querySelectorAll('#tabs button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('#tabs button').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    document.querySelectorAll('.tab').forEach(function (s) { s.classList.remove('active'); });
+    document.getElementById('tab-' + b.getAttribute('data-tab')).classList.add('active');
+  });
+});
+
+function renderDevices(items) {
+  lastDevices = items || [];
+  var box = document.getElementById('deviceList');
+  box.innerHTML = '';
+  lastDevices.forEach(function (d) {
+    var row = document.createElement('div');
+    row.className = 'item';
+    var left = document.createElement('div');
+    left.style.flex = '1';
+    var n = document.createElement('div');
+    n.className = 'name';
+    n.textContent = d.model || 'Android';
+    var s = document.createElement('div');
+    s.className = 'sub';
+    s.textContent = d.ip + ':' + d.port + (d.version ? '  ·  v' + d.version : '');
+    left.appendChild(n);
+    left.appendChild(s);
+    var btn = document.createElement('button');
+    btn.className = 'btn primary';
+    btn.textContent = t('devices_connect');
+    btn.addEventListener('click', function () {
+      document.getElementById('ip').value = d.ip;
+      document.getElementById('port').value = d.port || 47890;
+      connect();
+    });
+    row.appendChild(left);
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+
+async function scan() {
+  var btn = document.getElementById('scanBtn');
+  btn.disabled = true;
+  btn.textContent = t('devices_scanning');
+  var r = await send('discover');
+  btn.disabled = false;
+  btn.textContent = t('devices_scan');
+  var items = (r && r.items) || [];
+  renderDevices(items);
+  if (!items.length) toast(t('devices_empty'));
+}
+
+async function connect() {
+  var ip = document.getElementById('ip').value.trim();
+  var port = parseInt(document.getElementById('port').value, 10) || 47890;
+  var token = document.getElementById('token').value.trim();
+  if (!ip || !token) { toast(t('devices_need_data')); return; }
+  var r = await send('connect', {ip: ip, port: port, token: token});
+  if (r && r.ok) {
+    connected = true;
+    connectedInfo = r;
+    updateStatus();
+    toast(t('status_connected').replace('{m}', r.model || ''));
+  } else {
+    connected = false;
+    connectedInfo = null;
+    updateStatus();
+    toast(t('devices_failed') + ': ' + ((r && r.error) || ''));
+  }
+}
+
+async function disconnect() {
+  await send('disconnect');
+  connected = false;
+  connectedInfo = null;
+  updateStatus();
+}
+
+document.getElementById('scanBtn').addEventListener('click', scan);
+document.getElementById('connectBtn').addEventListener('click', connect);
+document.getElementById('disconnectBtn').addEventListener('click', disconnect);
+
+function appendTerm(text) {
+  var el = document.getElementById('termOut');
+  el.textContent += text + '\n';
+  el.scrollTop = el.scrollHeight;
+}
+
+async function runExec(cmd) {
+  if (!connected) { toast(t('terminal_not_connected')); return; }
+  appendTerm('$ ' + cmd);
+  var r = await send('exec', {command: cmd});
+  if (r && r.ok) {
+    appendTerm(r.output ? r.output : '(ok)');
+  } else {
+    appendTerm('! ' + ((r && (r.error || r.output)) || 'error'));
+    if (r && (r.error === 'not connected' || r.error === 'connection closed')) {
+      connected = false;
+      connectedInfo = null;
+      updateStatus();
+    }
+  }
+}
+
+document.querySelectorAll('[data-qa]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var qa = b.getAttribute('data-qa');
+    if (qa === 'battery') {
+      runExec('dumpsys battery');
+    } else if (qa === 'device') {
+      runExec('getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.release; getprop ro.build.version.sdk');
+    } else if (qa === 'charge') {
+      var v = prompt(t('qa_charge_prompt'), '50');
+      if (v !== null) {
+        var n = parseInt(v, 10);
+        if (!isNaN(n) && n >= 0 && n <= 100) runExec('cmd battery set level ' + n);
+      }
+    } else if (qa === 'reset') {
+      runExec('cmd battery reset');
+    } else if (qa === 'reboot') {
+      if (confirm(t('confirm_reboot'))) runExec('reboot');
+    }
+  });
+});
+
+document.getElementById('termRun').addEventListener('click', function () {
+  var v = document.getElementById('termIn').value.trim();
+  if (v) { document.getElementById('termIn').value = ''; runExec(v); }
+});
+document.getElementById('termIn').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') document.getElementById('termRun').click();
+});
+document.getElementById('termClear').addEventListener('click', function () {
+  document.getElementById('termOut').textContent = '';
+});
+
+function updateAdbStatusText() {
+  var p = document.getElementById('adbStatus');
+  if (!p) return;
+  p.textContent = adbInstalled ? t('adb_installed').replace('{p}', adbPath) : t('adb_not_installed');
+}
+
+function parseAdbDevices(output) {
+  var res = [];
+  (output || '').split('\n').forEach(function (line) {
+    var m = line.match(/^(\S+)\s+(device|unauthorized|offline)\b/);
+    if (m) res.push({serial: m[1], state: m[2]});
+  });
+  return res;
+}
+
+async function adbRefresh() {
+  var r = await send('adb_status');
+  adbInstalled = !!(r && r.installed);
+  adbPath = (r && r.path) || '';
+  updateAdbStatusText();
+  var sel = document.getElementById('adbSerial');
+  sel.innerHTML = '';
+  parseAdbDevices(r && r.output).forEach(function (d) {
+    var o = document.createElement('option');
+    o.value = d.serial;
+    o.textContent = d.serial + ' (' + d.state + ')';
+    sel.appendChild(o);
+  });
+  if (r && r.output) document.getElementById('adbOut').textContent = r.output;
+}
+
+document.getElementById('adbDownloadBtn').addEventListener('click', async function () {
+  var btn = this;
+  btn.disabled = true;
+  var r = await send('adb_download');
+  btn.disabled = false;
+  if (r && r.ok) {
+    adbInstalled = true;
+    adbPath = r.path || '';
+    toast(t('adb_downloaded').replace('{p}', adbPath));
+  } else {
+    toast(t('adb_download_failed') + (r && r.error ? ': ' + r.error : ''));
+  }
+  await adbRefresh();
+});
+document.getElementById('adbRefreshBtn').addEventListener('click', function () { adbRefresh(); });
+document.getElementById('adbTcpipBtn').addEventListener('click', async function () {
+  var serial = document.getElementById('adbSerial').value;
+  var r = await send('adb_tcpip', {serial: serial});
+  document.getElementById('adbOut').textContent = (r && r.output) || (r && r.error) || '';
+});
+document.getElementById('adbRunBtn').addEventListener('click', async function () {
+  var cmd = document.getElementById('adbIn').value.trim();
+  if (!cmd) return;
+  var serial = document.getElementById('adbSerial').value;
+  var r = await send('adb_exec', {serial: serial, command: cmd});
+  document.getElementById('adbOut').textContent = (r && r.output) || (r && r.error) || '';
+});
+
+function updateSettingsButtons() {
+  document.querySelectorAll('#themeRow .opt').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-theme') === S.theme);
+  });
+  document.querySelectorAll('#langRow .opt').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-lang') === S.language);
+  });
+}
+
+document.querySelectorAll('#themeRow .opt').forEach(function (b) {
+  b.addEventListener('click', function () {
+    S.theme = b.getAttribute('data-theme');
+    applyTheme();
+    updateSettingsButtons();
+    send('save', {theme: S.theme});
+  });
+});
+document.querySelectorAll('#langRow .opt').forEach(function (b) {
+  b.addEventListener('click', function () {
+    S.language = b.getAttribute('data-lang');
+    applyLang();
+    send('save', {language: S.language});
+  });
+});
+
+document.querySelectorAll('[data-url]').forEach(function (b) {
+  b.addEventListener('click', function () { send('open_url', {url: b.getAttribute('data-url')}); });
+});
+
+function showTerms() { document.getElementById('termsOverlay').classList.remove('hidden'); }
+function hideTerms() { document.getElementById('termsOverlay').classList.add('hidden'); }
+
+document.getElementById('termsLink').addEventListener('click', showTerms);
+document.getElementById('termsAccept').addEventListener('click', function () {
+  S.terms = '1';
+  hideTerms();
+  send('save', {terms: '1'});
+});
+document.getElementById('termsDecline').addEventListener('click', function () {
+  send('exit');
+});
+
+(async function init() {
+  var r = await send('init');
+  if (r && r.settings) {
+    S.theme = r.settings.theme || 'system';
+    S.language = r.settings.language || 'en';
+    S.terms = r.settings.terms || '0';
+  }
+  applyTheme();
+  applyLang();
+  if (S.terms !== '1') showTerms();
+  adbRefresh();
+})();
+</script>
+</body>
+</html>
