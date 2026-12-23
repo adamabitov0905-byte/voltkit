@@ -27,6 +27,7 @@ public class MainActivity extends BaseActivity {
         buildUi();
         maybeAutoApply();
         RemoteServer.start(this);
+        RemoteService.start(this);
         Terms.showIfNeeded(this);
         shizukuListener = (requestCode, grantResult) -> refreshStatus();
     }

@@ -10,8 +10,8 @@ android {
         applicationId = "com.voltkit.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 5
+        versionName = "1.1.3"
 
         buildConfigField("String", "REPO_URL", "\"https://github.com/adamabitov0905-byte/voltkit\"")
         buildConfigField("String", "PC_APP_URL", "\"https://github.com/adamabitov0905-byte/voltkit/releases/latest\"")

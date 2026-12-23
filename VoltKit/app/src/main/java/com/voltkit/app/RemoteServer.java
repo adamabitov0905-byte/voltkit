@@ -62,7 +62,8 @@ public final class RemoteServer {
 
     private static void handleClient(Socket socket) {
         try (Socket s = socket) {
-            s.setSoTimeout(30000);
+            s.setSoTimeout(0);
+            s.setKeepAlive(true);
             BufferedReader in = new BufferedReader(
                     new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
             OutputStream out = s.getOutputStream();
@@ -106,6 +107,9 @@ public final class RemoteServer {
                     Shell.Result result = Shell.exec(appContext, request.optString("command"));
                     response.put("ok", result.ok);
                     response.put("output", result.output);
+                    if (!result.ok) {
+                        response.put("error", result.transport);
+                    }
                     send(out, response);
                 } else {
                     response.put("ok", false);

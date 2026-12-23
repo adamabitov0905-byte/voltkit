@@ -199,6 +199,11 @@ var I18N = {
     devices_connect: "Connect", devices_disconnect: "Disconnect",
     devices_need_data: "Enter the IP address and access code",
     devices_failed: "Connection failed",
+    devices_need_code: "Enter the access code shown on the phone screen, then press Connect",
+    exec_adb_unauthorized: "The phone has not authorized ADB: open VoltKit on the phone, tap any feature and confirm the \"Allow USB debugging?\" prompt. Or start Shizuku on the phone.",
+    exec_shizuku_no_permission: "Shizuku is running on the phone, but VoltKit has no permission — open Shizuku on the phone and grant access.",
+    exec_no_transport: "The phone is not connected to ADB or Shizuku — open VoltKit on the phone and confirm the USB debugging prompt, or start Shizuku.",
+    exec_timeout: "Connection timed out: the phone is unreachable or VoltKit is not running on it",
     terminal_title: "Remote terminal",
     terminal_placeholder: "Enter a shell command, e.g. dumpsys battery",
     terminal_run: "Run", terminal_clear: "Clear",
@@ -219,7 +224,7 @@ var I18N = {
     settings_language: "Language", lang_system: "System", lang_en: "English", lang_ru: "Русский",
     settings_links: "Links", link_github: "GitHub repository", link_adb: "ADB documentation", link_shizuku: "Shizuku",
     settings_legal: "Legal", settings_terms: "User agreement",
-    settings_about: "VoltKit PC 1.0.0 — remote control and ADB helper for the VoltKit Android app.",
+    settings_about: "VoltKit PC 1.0.1 — remote control and ADB helper for the VoltKit Android app.",
     terms_title: "User agreement",
     terms_text: "VoltKit (APK) and the companion PC program (EXE) are provided as is, without any warranty. The author is not responsible for any consequences, including device malfunction or damage, data loss or any other harm caused directly or indirectly by using these programs. Everything you do is at your own risk. By continuing you accept these terms.",
     terms_accept: "Accept", terms_decline: "Decline",
@@ -245,6 +250,11 @@ var I18N = {
     devices_connect: "Подключиться", devices_disconnect: "Отключиться",
     devices_need_data: "Введите IP-адрес и код доступа",
     devices_failed: "Ошибка подключения",
+    devices_need_code: "Введите код доступа с экрана телефона и нажмите «Подключиться»",
+    exec_adb_unauthorized: "На телефоне не авторизован ADB: откройте VoltKit на телефоне, нажмите любую функцию и подтвердите запрос «Разрешить отладку по USB?». Или запустите Shizuku.",
+    exec_shizuku_no_permission: "Shizuku запущен, но у VoltKit нет разрешения — откройте Shizuku на телефоне и разрешите доступ.",
+    exec_no_transport: "На телефоне не подключён ни ADB, ни Shizuku — откройте VoltKit на телефоне и подтвердите запрос про отладку по USB, или запустите Shizuku.",
+    exec_timeout: "Превышено время ожидания: телефон недоступен или VoltKit на нём не запущен",
     terminal_title: "Удалённый терминал",
     terminal_placeholder: "Введите shell-команду, например dumpsys battery",
     terminal_run: "Выполнить", terminal_clear: "Очистить",
@@ -265,7 +275,7 @@ var I18N = {
     settings_language: "Язык", lang_system: "Системный", lang_en: "English", lang_ru: "Русский",
     settings_links: "Ссылки", link_github: "Репозиторий на GitHub", link_adb: "Документация ADB", link_shizuku: "Shizuku",
     settings_legal: "Правовое", settings_terms: "Пользовательское соглашение",
-    settings_about: "VoltKit PC 1.0.0 — удалённое управление и ADB-помощник для приложения VoltKit на Android.",
+    settings_about: "VoltKit PC 1.0.1 — удалённое управление и ADB-помощник для приложения VoltKit на Android.",
     terms_title: "Пользовательское соглашение",
     terms_text: "Приложение VoltKit (APK) и программа для ПК (EXE) предоставляются как есть, без каких-либо гарантий. Автор не несёт ответственности за любые последствия, включая сбои и поломки устройства, потерю данных или иной ущерб, возникшие прямо или косвенно из-за использования этих программ. Все действия выполняются на вашем устройстве и на ваш собственный риск. Продолжая, вы принимаете эти условия.",
     terms_accept: "Принять", terms_decline: "Отклонить",
@@ -392,6 +402,13 @@ function renderDevices(items) {
     btn.addEventListener('click', function () {
       document.getElementById('ip').value = d.ip;
       document.getElementById('port').value = d.port || 47890;
+      var tok = document.getElementById('token');
+      if (!tok.value.trim()) {
+        tok.focus();
+        tok.scrollIntoView({behavior: 'smooth', block: 'center'});
+        toast(t('devices_need_code'));
+        return;
+      }
       connect();
     });
     row.appendChild(left);
@@ -422,12 +439,15 @@ async function connect() {
     connected = true;
     connectedInfo = r;
     updateStatus();
+    send('save', {ip: ip, port: String(port), token: token});
     toast(t('status_connected').replace('{m}', r.model || ''));
   } else {
     connected = false;
     connectedInfo = null;
     updateStatus();
-    toast(t('devices_failed') + ': ' + ((r && r.error) || ''));
+    var err = (r && r.error) || '';
+    if (err === 'timeout') err = t('exec_timeout');
+    toast(t('devices_failed') + ': ' + err);
   }
 }
 
@@ -448,14 +468,43 @@ function appendTerm(text) {
   el.scrollTop = el.scrollHeight;
 }
 
+function execErrorText(r) {
+  var code = r && r.error;
+  if (code === 'adb_unauthorized') return t('exec_adb_unauthorized');
+  if (code === 'shizuku_no_permission') return t('exec_shizuku_no_permission');
+  if (code === 'none') return t('exec_no_transport');
+  if (r && r.output) return r.output;
+  return code || 'error';
+}
+
+async function reconnectSilent() {
+  var ip = document.getElementById('ip').value.trim();
+  var port = parseInt(document.getElementById('port').value, 10) || 47890;
+  var token = document.getElementById('token').value.trim();
+  if (!ip || !token) return false;
+  var r = await send('connect', {ip: ip, port: port, token: token});
+  if (r && r.ok) {
+    connected = true;
+    connectedInfo = r;
+    updateStatus();
+    return true;
+  }
+  return false;
+}
+
 async function runExec(cmd) {
   if (!connected) { toast(t('terminal_not_connected')); return; }
   appendTerm('$ ' + cmd);
   var r = await send('exec', {command: cmd});
+  if (r && !r.ok && (r.error === 'connection closed' || r.error === 'not connected')) {
+    if (await reconnectSilent()) {
+      r = await send('exec', {command: cmd});
+    }
+  }
   if (r && r.ok) {
     appendTerm(r.output ? r.output : '(ok)');
   } else {
-    appendTerm('! ' + ((r && (r.error || r.output)) || 'error'));
+    appendTerm('! ' + execErrorText(r));
     if (r && (r.error === 'not connected' || r.error === 'connection closed')) {
       connected = false;
       connectedInfo = null;
@@ -603,11 +652,17 @@ document.getElementById('termsDecline').addEventListener('click', function () {
     S.theme = r.settings.theme || 'system';
     S.language = r.settings.language || 'en';
     S.terms = r.settings.terms || '0';
+    if (r.settings.ip) document.getElementById('ip').value = r.settings.ip;
+    if (r.settings.port) document.getElementById('port').value = r.settings.port;
+    if (r.settings.token) document.getElementById('token').value = r.settings.token;
   }
   applyTheme();
   applyLang();
   if (S.terms !== '1') showTerms();
   adbRefresh();
+  if (S.terms === '1' && document.getElementById('token').value.trim()) {
+    connect();
+  }
 })();
 </script>
 </body>

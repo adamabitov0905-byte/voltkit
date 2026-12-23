@@ -145,6 +145,9 @@ namespace VoltKitPC
                             s["theme"] = Get("theme", "system");
                             s["language"] = Get("language", "en");
                             s["terms"] = Get("terms", "0");
+                            s["ip"] = Get("ip", "");
+                            s["port"] = Get("port", "47890");
+                            s["token"] = Get("token", "");
                             Dictionary<string, object> resp = new Dictionary<string, object>();
                             resp["action"] = "init";
                             resp["settings"] = s;
@@ -156,9 +159,15 @@ namespace VoltKitPC
                             string theme = Str(msg, "theme");
                             string lang = Str(msg, "language");
                             string terms = Str(msg, "terms");
+                            string ip = Str(msg, "ip");
+                            string port = Str(msg, "port");
+                            string token = Str(msg, "token");
                             if (theme.Length > 0) settings["theme"] = theme;
                             if (lang.Length > 0) settings["language"] = lang;
                             if (terms.Length > 0) settings["terms"] = terms;
+                            if (ip.Length > 0) settings["ip"] = ip;
+                            if (port.Length > 0) settings["port"] = port;
+                            if (token.Length > 0) settings["token"] = token;
                             SaveSettings();
                             Dictionary<string, object> resp = new Dictionary<string, object>();
                             resp["action"] = "saved";
@@ -434,6 +443,10 @@ namespace VoltKitPC
                         bool ok = answer != null && answer.ContainsKey("ok") && Convert.ToBoolean(answer["ok"]);
                         resp["ok"] = ok;
                         resp["output"] = answer != null && answer.ContainsKey("output") ? Convert.ToString(answer["output"]) : "";
+                        if (!ok && answer != null && answer.ContainsKey("error"))
+                        {
+                            resp["error"] = Convert.ToString(answer["error"]);
+                        }
                     }
                 }
                 catch (Exception ex)
